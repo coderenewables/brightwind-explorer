@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================
-   Brightwind Workflow Builder
+   Wind Workflow Builder
    Catalog (catalog.json) is extracted statically from brightwind v2.8.0.
    ============================================================ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -370,19 +370,19 @@ function generate(fmt, ctx = {}) {
     if (usesPlotly) im.push("import plotly.subplots  # windkit's plotly helpers expect it loaded");
     if (/\bnp\./.test(t)) im.push('import numpy as np'); if (/\bpd\./.test(t)) im.push('import pandas as pd'); if (/\bxr\./.test(t)) im.push('import xarray as xr');
     if (anyFigure && S.opts.show && fmt !== 'nb') im.push('import matplotlib.pyplot as plt'); return im; };
-  const SAMPLE_FN = ['', '', 'def sample_file(name):', '    """Download one of the Workflow Builder\'s windkit sample files (once) and return its path."""',
+  const SAMPLE_FN = ['', '', 'def sample_file(name):', '    """Download one of the Wind Workflow Builder\'s windkit sample files (once) and return its path."""',
     "    path = os.path.join(os.path.expanduser('~'), '.bw-explorer-samples', name)", '    if not os.path.exists(path):', '        os.makedirs(os.path.dirname(path), exist_ok=True)',
     "        urllib.request.urlretrieve('https://bw-explorer.coderenewables.com/py/samples/' + name, path)", '    return path'];
   const libText = libs.map(l => l === 'bw' ? `brightwind v${CAT.version}` : `windkit v${WKCAT.version}`).join(' and ');
   const pip = [...(libs.includes('bw') ? ['brightwind'] : []), ...(libs.includes('wk') ? ['windkit'] : []), ...(usesPlotly ? ['plotly'] : []), ...(libs.includes('wk') && anyFigure ? ['matplotlib'] : [])];
-  const head = [`# Built with Brightwind Workflow Builder for ${libText}.`, `# Run it in a Python environment that has ${libs.map(l => LIBS[l].name).join(' and ')} installed: pip install ${pip.join(' ')}`];
+  const head = [`# Built with Wind Workflow Builder for ${libText}.`, `# Run it in a Python environment that has ${libs.map(l => LIBS[l].name).join(' and ')} installed: pip install ${pip.join(' ')}`];
   const leafPrints = st => (S.opts.print ? (st.leaf || []).filter(([, t]) => PRINTABLE(t)).map(([e]) => `print(${e})`) : []);
   const leafShows = st => (S.opts.show && fmt === 'flat' ? (st.leaf || []).filter(([, t]) => t === 'Plotly').map(([e]) => `${e}.show()`) : []);
   const base = libs.length > 1 ? 'brightwind_windkit_workflow' : libs[0] === 'wk' ? 'windkit_workflow' : 'brightwind_workflow';
   const label = st => '# ' + def(st.node).title;
 
   if (fmt === 'nb') {
-    const cells = [{ cell_type: 'markdown', metadata: {}, source: [`# ${libs.map(l => LIBS[l].name).join(' and ')} workflow\n`, `Built with Brightwind Workflow Builder for ${libText}.`] },
+    const cells = [{ cell_type: 'markdown', metadata: {}, source: [`# ${libs.map(l => LIBS[l].name).join(' and ')} workflow\n`, `Built with Wind Workflow Builder for ${libText}.`] },
       { cell_type: 'code', metadata: {}, execution_count: null, outputs: [], source: [...imports(), ...(usesSample ? SAMPLE_FN : [])].join('\n').split(/(?<=\n)/) }];
     for (const st of steps) {
       const lines = [label(st), ...st.lines];
@@ -1065,7 +1065,7 @@ async function boot() {
   $('#clearBtn').addEventListener('click', () => { if (!S.nodes.length) return; dialog('Clear the canvas?', (d, close) => d.append(h('p', { text: 'This removes every node and connection. Undo brings them back.' }),
     h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: close }, 'Keep'), h('button', { class: 'btn danger', onclick: () => { S.nodes = []; S.edges = []; S.sel = null; commit(); renderAll(); close(); } }, 'Clear canvas')))); });
   $('#jsonBtn').addEventListener('click', () => dialog('Save or load a pipeline', (d, close) => {
-    const ta = h('textarea', { id: 'json-ta', 'aria-label': 'Pipeline JSON' }); ta.value = JSON.stringify({ app: 'brightwind-workflow-builder', libs: S.libs, brightwind: CAT.version, ...(WKCAT ? { windkit: WKCAT.version } : {}), nodes: S.nodes, edges: S.edges, seq: S.seq });
+    const ta = h('textarea', { id: 'json-ta', 'aria-label': 'Pipeline JSON' }); ta.value = JSON.stringify({ app: 'wind-workflow-builder', libs: S.libs, brightwind: CAT.version, ...(WKCAT ? { windkit: WKCAT.version } : {}), nodes: S.nodes, edges: S.edges, seq: S.seq });
     d.append(h('p', { text: 'This text is the whole pipeline. Copy it somewhere safe to keep it, or paste a saved one here and load it.' }), ta,
       h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: close }, 'Close'), h('button', { class: 'btn', onclick: () => copyText(ta.value, 'Pipeline copied.') }, 'Copy'),
         h('button', { class: 'btn primary', onclick: () => { try { const p = JSON.parse(ta.value); if (!Array.isArray(p.nodes) || !p.nodes.every(n => DEFS[n.t])) throw new Error('unknown tool');

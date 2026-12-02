@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brightwind Workflow Builder</title>
+<title>Wind Workflow Builder</title>
 <meta name="description" content="Explore the brightwind and windkit wind resource libraries visually and build analysis pipelines by drag and drop. Exports runnable Python scripts and notebooks, and runs them in the browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315232d'/%3E%3Ccircle cx='8' cy='10' r='3.2' fill='%23c8440d'/%3E%3Ccircle cx='8' cy='22' r='3.2' fill='%231b68ad'/%3E%3Ccircle cx='24' cy='16' r='3.2' fill='%230d8266'/%3E%3Cpath d='M11 10c6 0 6 6 10 6M11 22c6 0 6-6 10-6' stroke='%23e7ecef' stroke-width='1.8' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -368,7 +368,7 @@ a.btn, .ai-fields a.btn { text-decoration: none; display: inline-flex; align-ite
 </head>
 <body data-view="canvas">
 <header class="bar">
-  <div class="brand"><a class="home" href="https://coderenewables.com" title="CodeRenewables home" aria-label="CodeRenewables home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e8962a"/><g stroke="#163a35" stroke-width="5" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="10"/><line x1="32" y1="32" x2="51" y2="43"/><line x1="32" y1="32" x2="13" y2="43"/></g><circle cx="32" cy="32" r="4" fill="#163a35"/></svg></a><h1>Brightwind Workflow Builder</h1><span class="ver" id="ver">v2.8.0</span></div>
+  <div class="brand"><a class="home" href="https://coderenewables.com" title="CodeRenewables home" aria-label="CodeRenewables home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e8962a"/><g stroke="#163a35" stroke-width="5" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="10"/><line x1="32" y1="32" x2="51" y2="43"/><line x1="32" y1="32" x2="13" y2="43"/></g><circle cx="32" cy="32" r="4" fill="#163a35"/></svg></a><h1>Wind Workflow Builder</h1><span class="ver" id="ver">v2.8.0</span></div>
   <select class="btn" id="tplSel" aria-label="Load an example pipeline"><option value="">Examples…</option></select>
   <button class="btn desk" id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
   <button class="btn desk" id="redoBtn" title="Redo (Ctrl+Shift+Z)">Redo</button>
@@ -473,7 +473,7 @@ a.btn, .ai-fields a.btn { text-decoration: none; display: inline-flex; align-ite
 <script>
 'use strict';
 /* ============================================================
-   Brightwind Workflow Builder
+   Wind Workflow Builder
    Catalog (catalog.json) is extracted statically from brightwind v2.8.0.
    ============================================================ */
 const $ = (s, r = document) => r.querySelector(s);
@@ -843,19 +843,19 @@ function generate(fmt, ctx = {}) {
     if (usesPlotly) im.push("import plotly.subplots  # windkit's plotly helpers expect it loaded");
     if (/\bnp\./.test(t)) im.push('import numpy as np'); if (/\bpd\./.test(t)) im.push('import pandas as pd'); if (/\bxr\./.test(t)) im.push('import xarray as xr');
     if (anyFigure && S.opts.show && fmt !== 'nb') im.push('import matplotlib.pyplot as plt'); return im; };
-  const SAMPLE_FN = ['', '', 'def sample_file(name):', '    """Download one of the Workflow Builder\'s windkit sample files (once) and return its path."""',
+  const SAMPLE_FN = ['', '', 'def sample_file(name):', '    """Download one of the Wind Workflow Builder\'s windkit sample files (once) and return its path."""',
     "    path = os.path.join(os.path.expanduser('~'), '.bw-explorer-samples', name)", '    if not os.path.exists(path):', '        os.makedirs(os.path.dirname(path), exist_ok=True)',
     "        urllib.request.urlretrieve('https://bw-explorer.coderenewables.com/py/samples/' + name, path)", '    return path'];
   const libText = libs.map(l => l === 'bw' ? `brightwind v${CAT.version}` : `windkit v${WKCAT.version}`).join(' and ');
   const pip = [...(libs.includes('bw') ? ['brightwind'] : []), ...(libs.includes('wk') ? ['windkit'] : []), ...(usesPlotly ? ['plotly'] : []), ...(libs.includes('wk') && anyFigure ? ['matplotlib'] : [])];
-  const head = [`# Built with Brightwind Workflow Builder for ${libText}.`, `# Run it in a Python environment that has ${libs.map(l => LIBS[l].name).join(' and ')} installed: pip install ${pip.join(' ')}`];
+  const head = [`# Built with Wind Workflow Builder for ${libText}.`, `# Run it in a Python environment that has ${libs.map(l => LIBS[l].name).join(' and ')} installed: pip install ${pip.join(' ')}`];
   const leafPrints = st => (S.opts.print ? (st.leaf || []).filter(([, t]) => PRINTABLE(t)).map(([e]) => `print(${e})`) : []);
   const leafShows = st => (S.opts.show && fmt === 'flat' ? (st.leaf || []).filter(([, t]) => t === 'Plotly').map(([e]) => `${e}.show()`) : []);
   const base = libs.length > 1 ? 'brightwind_windkit_workflow' : libs[0] === 'wk' ? 'windkit_workflow' : 'brightwind_workflow';
   const label = st => '# ' + def(st.node).title;
 
   if (fmt === 'nb') {
-    const cells = [{ cell_type: 'markdown', metadata: {}, source: [`# ${libs.map(l => LIBS[l].name).join(' and ')} workflow\n`, `Built with Brightwind Workflow Builder for ${libText}.`] },
+    const cells = [{ cell_type: 'markdown', metadata: {}, source: [`# ${libs.map(l => LIBS[l].name).join(' and ')} workflow\n`, `Built with Wind Workflow Builder for ${libText}.`] },
       { cell_type: 'code', metadata: {}, execution_count: null, outputs: [], source: [...imports(), ...(usesSample ? SAMPLE_FN : [])].join('\n').split(/(?<=\n)/) }];
     for (const st of steps) {
       const lines = [label(st), ...st.lines];
@@ -1538,7 +1538,7 @@ async function boot() {
   $('#clearBtn').addEventListener('click', () => { if (!S.nodes.length) return; dialog('Clear the canvas?', (d, close) => d.append(h('p', { text: 'This removes every node and connection. Undo brings them back.' }),
     h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: close }, 'Keep'), h('button', { class: 'btn danger', onclick: () => { S.nodes = []; S.edges = []; S.sel = null; commit(); renderAll(); close(); } }, 'Clear canvas')))); });
   $('#jsonBtn').addEventListener('click', () => dialog('Save or load a pipeline', (d, close) => {
-    const ta = h('textarea', { id: 'json-ta', 'aria-label': 'Pipeline JSON' }); ta.value = JSON.stringify({ app: 'brightwind-workflow-builder', libs: S.libs, brightwind: CAT.version, ...(WKCAT ? { windkit: WKCAT.version } : {}), nodes: S.nodes, edges: S.edges, seq: S.seq });
+    const ta = h('textarea', { id: 'json-ta', 'aria-label': 'Pipeline JSON' }); ta.value = JSON.stringify({ app: 'wind-workflow-builder', libs: S.libs, brightwind: CAT.version, ...(WKCAT ? { windkit: WKCAT.version } : {}), nodes: S.nodes, edges: S.edges, seq: S.seq });
     d.append(h('p', { text: 'This text is the whole pipeline. Copy it somewhere safe to keep it, or paste a saved one here and load it.' }), ta,
       h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: close }, 'Close'), h('button', { class: 'btn', onclick: () => copyText(ta.value, 'Pipeline copied.') }, 'Copy'),
         h('button', { class: 'btn primary', onclick: () => { try { const p = JSON.parse(ta.value); if (!Array.isArray(p.nodes) || !p.nodes.every(n => DEFS[n.t])) throw new Error('unknown tool');
@@ -1906,7 +1906,7 @@ windkit (tool ids start with "wk.")
 }
 function aiSystemPrompt() {
   const libText = S.libs.map(l => l === 'bw' ? `the brightwind Python library v${CAT.version}` : `the windkit Python library v${WKCAT.version} (DTU Wind Energy)`).join(' and ');
-  return `You build wind resource analysis pipelines for the Brightwind Workflow Builder, a visual editor for ${libText}. The user describes an analysis; you answer by calling the build_pipeline tool with a graph of nodes and edges. The app turns that graph into a Python script, so every node must be a tool from the catalog below, wired with matching types.
+  return `You build wind resource analysis pipelines for the Wind Workflow Builder, a visual editor for ${libText}. The user describes an analysis; you answer by calling the build_pipeline tool with a graph of nodes and edges. The app turns that graph into a Python script, so every node must be a tool from the catalog below, wired with matching types.
 
 How graphs work
 - A node is one tool from the catalog, named by its exact id in "tool". Give each node a short unique "key" such as "load" or "spd80".
@@ -2085,7 +2085,7 @@ function aiHeaders() {
   if (AI.settings.provider === 'anthropic') return { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
   const h2 = { 'content-type': 'application/json' };
   if (key) h2.authorization = 'Bearer ' + key;
-  if (AI.settings.provider === 'compatible') { h2['HTTP-Referer'] = location.origin; h2['X-Title'] = 'Brightwind Workflow Builder'; }
+  if (AI.settings.provider === 'compatible') { h2['HTTP-Referer'] = location.origin; h2['X-Title'] = 'Wind Workflow Builder'; }
   return h2;
 }
 async function aiListModels() {

@@ -1,4 +1,6 @@
-# brightwind-explorer
+# Wind Workflow Builder
+
+Formerly the Brightwind Workflow Builder. The repository keeps its original name, `brightwind-explorer`, and the site its address.
 
 A browser tool for exploring two open-source wind resource libraries, [brightwind](https://github.com/brightwind-dev/brightwind) and [windkit](https://docs.wasp.dk/windkit) (DTU Wind Energy), and building analysis pipelines with either or both by drag and drop. The pipeline is exported as Python (a flat script, a `run()` function, or a Jupyter notebook) to run anywhere the libraries are installed.
 

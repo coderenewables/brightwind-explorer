@@ -96,7 +96,7 @@ windkit (tool ids start with "wk.")
 }
 function aiSystemPrompt() {
   const libText = S.libs.map(l => l === 'bw' ? `the brightwind Python library v${CAT.version}` : `the windkit Python library v${WKCAT.version} (DTU Wind Energy)`).join(' and ');
-  return `You build wind resource analysis pipelines for the Brightwind Workflow Builder, a visual editor for ${libText}. The user describes an analysis; you answer by calling the build_pipeline tool with a graph of nodes and edges. The app turns that graph into a Python script, so every node must be a tool from the catalog below, wired with matching types.
+  return `You build wind resource analysis pipelines for the Wind Workflow Builder, a visual editor for ${libText}. The user describes an analysis; you answer by calling the build_pipeline tool with a graph of nodes and edges. The app turns that graph into a Python script, so every node must be a tool from the catalog below, wired with matching types.
 
 How graphs work
 - A node is one tool from the catalog, named by its exact id in "tool". Give each node a short unique "key" such as "load" or "spd80".
@@ -275,7 +275,7 @@ function aiHeaders() {
   if (AI.settings.provider === 'anthropic') return { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
   const h2 = { 'content-type': 'application/json' };
   if (key) h2.authorization = 'Bearer ' + key;
-  if (AI.settings.provider === 'compatible') { h2['HTTP-Referer'] = location.origin; h2['X-Title'] = 'Brightwind Workflow Builder'; }
+  if (AI.settings.provider === 'compatible') { h2['HTTP-Referer'] = location.origin; h2['X-Title'] = 'Wind Workflow Builder'; }
   return h2;
 }
 async function aiListModels() {

@@ -383,7 +383,7 @@ function generate(fmt, ctx = {}) {
   const PRE_FN = pre.defs.flatMap(src => ['', '', ...src.split('\n')]);
   const SAMPLE_FN = ['', '', 'def sample_file(name):', '    """Download one of the Wind Workflow Builder\'s windkit sample files (once) and return its path."""',
     "    path = os.path.join(os.path.expanduser('~'), '.bw-explorer-samples', name)", '    if not os.path.exists(path):', '        os.makedirs(os.path.dirname(path), exist_ok=True)',
-    "        urllib.request.urlretrieve('https://bw-explorer.coderenewables.com/py/samples/' + name, path)", '    return path'];
+    "        urllib.request.urlretrieve('https://gokaatru.coderenewables.com/py/samples/' + name, path)", '    return path'];
   const libText = libs.length ? libs.map(l => l === 'bw' ? `brightwind v${CAT.version}` : `windkit v${WKCAT.version}`).join(' and ') : 'pandas';
   const pip = [...(libs.includes('bw') ? ['brightwind'] : []), ...(libs.includes('wk') ? ['windkit'] : []), ...(usesPlotly ? ['plotly'] : []), ...(libs.includes('wk') && anyFigure ? ['matplotlib'] : [])];
   if (!pip.length) pip.push('pandas');

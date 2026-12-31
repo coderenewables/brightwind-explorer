@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Static site: everything in ./public is served as-is. The only script is a small relay
-  // (worker/index.js) for data APIs that a web page may not call directly; only /relay/* reaches it.
+  // (worker/index.js) for data APIs that a web page may not call directly, which also redirects the old domain.
   "name": "brightwind-explorer",
   "compatibility_date": "2026-11-01",
   "main": "worker/index.js",
@@ -9,9 +9,12 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/relay/*"]
+    // The relay, plus the page addresses so the Worker can redirect the old domain's pages.
+    "run_worker_first": ["/relay/*", "/", "/index.html", "/guide", "/guide.html"]
   },
   "routes": [
+    { "pattern": "gokaatru.coderenewables.com", "custom_domain": true },
+    // Old address: its pages redirect to gokaatru.coderenewables.com (worker/index.js).
     { "pattern": "bw-explorer.coderenewables.com", "custom_domain": true }
   ],
   "workers_dev": true,

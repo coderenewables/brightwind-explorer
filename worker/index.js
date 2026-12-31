@@ -2,8 +2,8 @@
 //
 // The builder's in-browser Python runs in the page, so it can only read another site's API when that
 // site allows it. The Global Wind Atlas map API does not, so windkit's get_vector_map asks this
-// same-origin path instead. Everything else on the site is static and never reaches this script
-// (wrangler.jsonc sends only /relay/* here).
+// same-origin path instead. Everything else on the site is static: wrangler.jsonc sends only /relay/*
+// and the page addresses here, and pages on the new domain go straight to the static files.
 //
 // Only the routes listed below are relayed: GET only, no cookies or credentials either way,
 // small responses cached at Cloudflare's edge for a day.
@@ -13,11 +13,19 @@ const ROUTES = {
   gwa: { origin: 'https://api.globalwindatlas.info', paths: [/^\/qgis-data\/v1\/corine_2018$/], params: ['points_str'], maxBytes: 40e6 },
 };
 
+// The site moved from bw-explorer.coderenewables.com. Its pages redirect to the new address; its other
+// files are still served, so scripts exported before the move can download windkit's sample files.
+const HOME = 'gokaatru.coderenewables.com', OLD_HOSTS = ['bw-explorer.coderenewables.com'];
+
 const json = (status, error) => new Response(JSON.stringify({ error }), { status, headers: { 'content-type': 'application/json' } });
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (OLD_HOSTS.includes(url.hostname) && !url.pathname.startsWith('/relay/')) {
+      url.hostname = HOME;
+      return Response.redirect(url.toString(), 301);
+    }
     const m = url.pathname.match(/^\/relay\/(\w+)(\/.*)$/);
     if (!url.pathname.startsWith('/relay/')) return env.ASSETS.fetch(request);
     const route = m && ROUTES[m[1]];

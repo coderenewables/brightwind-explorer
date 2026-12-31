@@ -165,7 +165,7 @@ function renderRun() {
   renderRunStatus();
   body.textContent = '';
   if (window.self !== window.top) {
-    body.append(h('p', { class: 'note', text: 'Running pipelines works on bw-explorer.coderenewables.com, where the page can start Python.' }));
+    body.append(h('p', { class: 'note', text: 'Running pipelines works on gokaatru.coderenewables.com, where the page can start Python.' }));
     $('#runGo').disabled = true; return;
   }
   const problems = runChecks();

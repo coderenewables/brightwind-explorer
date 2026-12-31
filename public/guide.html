@@ -132,6 +132,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
   <h2>Contents</h2>
   <ol>
     <li><a href="#start">Quick start</a></li>
+    <li><a href="#import">Importing your own data</a></li>
     <li><a href="#libs">brightwind, windkit or both</a></li>
     <li><a href="#screen">The screen</a></li>
     <li><a href="#find">Finding tools</a></li>
@@ -163,6 +164,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
   <h2><span class="n">01</span>Quick start</h2>
   <ol class="steps">
     <li>Open the <a href="./">builder</a>. The first visit asks which library you want to build with, <a href="#libs">brightwind, windkit or both</a>, and opens an example for it.</li>
+    <li>Have your own logger or CSV file? Press <strong>Import data</strong> in the top bar, pick the file and check the preview. See <a href="#import">Importing your own data</a>.</li>
     <li>Pick another example from <strong>Examples…</strong> in the top bar, or press <strong>Clear</strong> to start empty.</li>
     <li>Drag a tool from the list on the left onto the board. For brightwind, start with <code>Demo dataset</code> or <code>File path</code>, then <code>load_csv</code>; for windkit, with <code>Sample file</code> and a <code>read_</code> tool, or <code>spatial.create_point</code>.</li>
     <li>Drag from an output port (right edge of a node) to an input port (left edge of another). Only matching types connect.</li>
@@ -173,8 +175,42 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
   <p>Prefer to describe the analysis in words? <a href="#ai">Build with AI</a> wires the board from a prompt, using your own API key.</p>
 </section>
 
+<section id="import">
+  <h2><span class="n">02</span>Importing your own data</h2>
+  <p><strong>Import data</strong> in the top bar reads a logger, lidar or CSV export and works out how it is laid out, so you don't need to know pandas options. Pick a file, or a folder of files with the same layout such as monthly downloads. You can also drop a file on the window. The file is read by this browser only.</p>
+  <ol class="steps">
+    <li>The start of the file is read and its format is worked out: the column separator, the decimal mark (8.5 or 8,5), which line holds the column names, how many units or statistics rows sit under them, the timestamp column (or separate date and time columns), the date format and the text encoding. Values that usually mean no data, such as <code>-999</code>, <code>9999</code> or <code>NAN</code>, are picked up as gap values.</li>
+    <li>A preview shows the first rows as they will be read. Timestamps that don't match the date format are marked red, and cells that become empty are greyed. Change any setting on the left and the preview updates.</li>
+    <li>The whole file (every file, for a folder) is then checked for timestamp problems: the time step, rows out of order, repeated timestamps, timestamps off the time step grid, and data recovery with the number and length of gaps.</li>
+    <li><strong>Add to the board</strong> places three nodes, already wired: <code>File path</code>, <code>Import table</code> and <code>Check time series</code>. Wire the checked data on to your analysis. To change the settings later, select <code>Import table</code> and press <strong>Import settings…</strong>.</li>
+  </ol>
+  <figure>
+    <img src="guide/import.jpg" width="1360" height="850" alt="The Import data dialog: detected settings on the left, a preview of the first rows on the right, and a whole-file check that finds 4 repeated timestamps, 1 off-grid row and 95% data recovery." loading="lazy">
+    <figcaption>Import data on a file with problems: the preview shows a repeated row, and the whole-file check finds the repeats, an off-grid timestamp and a 17-hour gap before anything runs.</figcaption>
+  </figure>
+  <h3>Formats it recognises</h3>
+  <p>Detection works from the structure of the file rather than a fixed list, so most delimited text exports load. It names the format when it recognises a Campbell Scientific TOA5 file, a Leosphere Windcube <code>.sta</code> file, an NRG Systems text export or a Windographer export. Timestamps labelled as the end of the interval (Windcube's are) are moved back one time step, because brightwind expects the start. For an Excel workbook, use brightwind's <code>load_excel</code> or save the sheet as CSV.</p>
+  <p class="note">These formats were tested on files made to match each manufacturer's published layout, not yet on files from every logger model. If a file of yours doesn't load, the preview shows where it goes wrong, and you can correct the settings by hand.</p>
+  <h3>Check time series</h3>
+  <p>Use it after any loader, not only after <code>Import table</code>. It returns the data and a report table with a status for each check: <em>OK</em>, <em>Check</em> (worth a look) or <em>Problem</em> (likely to change results).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Check</th><th>What it finds</th></tr></thead>
+    <tbody>
+      <tr><td>Row order, repeated timestamps</td><td>rows out of time order; the same timestamp twice, split into exact copies and copies with different values</td></tr>
+      <tr><td>Time step, off-grid timestamps</td><td>the usual interval, and rows that don't sit on it (counted from midnight)</td></tr>
+      <tr><td>Period, data recovery</td><td>first and last timestamp, the share of intervals present, the number of gaps and the longest one</td></tr>
+      <tr><td>Column coverage</td><td>columns with data in less than 90% of intervals</td></tr>
+      <tr><td>Physical ranges</td><td>speeds outside 0 to 75 m/s, directions outside 0 to 360°, temperatures outside -60 to 60 °C and humidity outside 0 to 105%, found from the column names</td></tr>
+      <tr><td>Gap codes left in</td><td>values such as -999 or 9999 that should have been read as empty</td></tr>
+      <tr><td>Flat-lined sensors</td><td>a sensor repeating the same value for 6 hours or more (set <code>flat_hours</code>), such as a frozen vane</td></tr>
+    </tbody>
+  </table></div>
+  <p>The <code>fix</code> setting decides what comes out: <code>drop_duplicates</code> (the default) puts rows in order and keeps the first of each repeated timestamp; <code>regular_grid</code> also drops off-grid rows and adds empty rows for missing intervals, so tools that count data recovery see a complete time axis; <code>none</code> only reports.</p>
+  <p>Both nodes write plain pandas functions, <code>read_logger_file</code> and <code>check_time_series</code>, at the top of the exported script, so the script runs anywhere pandas is installed and a reviewer can read exactly what was done.</p>
+</section>
+
 <section id="libs">
-  <h2><span class="n">02</span>brightwind, windkit or both</h2>
+  <h2><span class="n">03</span>brightwind, windkit or both</h2>
   <figure>
     <img src="guide/libraries.jpg" width="1360" height="780" alt="The dialog that asks which library to build with: brightwind, windkit or both, each with a one-line description." loading="lazy">
     <figcaption>The first visit asks which library to use. The <strong>Libraries</strong> buttons above the tool list change it later.</figcaption>
@@ -195,7 +231,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 </section>
 
 <section id="screen">
-  <h2><span class="n">03</span>The screen</h2>
+  <h2><span class="n">04</span>The screen</h2>
   <figure>
     <img src="guide/overview.jpg" width="1360" height="780" alt="The builder with the tool list on the left, a shear pipeline on the board in the middle, and the Shear.Average node's parameters on the right." loading="lazy">
     <figcaption>The cleaning and shear example, with the <code>Shear.Average</code> node selected.</figcaption>
@@ -214,7 +250,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 </section>
 
 <section id="find">
-  <h2><span class="n">04</span>Finding tools</h2>
+  <h2><span class="n">05</span>Finding tools</h2>
   <p>Tools are grouped the way an analysis usually runs. Sources and Helpers come first; then brightwind's Load, Clean, Transform, Statistics, Distributions, Turbulence, Shear, Correlation, Atmosphere, Plot, Station, BrightHub, Export and Utilities; then windkit's Wind climates, Wind, Weibull, Long-term, Spatial, Topography, Wind farm, Read &amp; write, WAsP workspace, Checks, Plots and Data download.</p>
   <ul>
     <li><strong>Search</strong> matches tool names, summaries, parameter names and docstrings. Several words narrow the list: <code>sector ratio</code>, <code>tab file</code>, <code>coverage</code>.</li>
@@ -226,7 +262,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 </section>
 
 <section id="wire">
-  <h2><span class="n">05</span>Wiring a pipeline</h2>
+  <h2><span class="n">06</span>Wiring a pipeline</h2>
   <h3>Adding nodes</h3>
   <ul>
     <li><strong>Drag</strong> a tool from the list onto the board.</li>
@@ -252,7 +288,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 </section>
 
 <section id="types">
-  <h2><span class="n">06</span>Port types</h2>
+  <h2><span class="n">07</span>Port types</h2>
   <p>Each port is coloured by the kind of value it carries. Connections are strict: a wire is only allowed when the output's type is one the input accepts. This catches most mistakes before the script ever runs.</p>
   <div class="tbl"><table>
     <thead><tr><th>Type</th><th>Meaning</th><th>Typical source</th></tr></thead>
@@ -271,7 +307,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 </section>
 
 <section id="params">
-  <h2><span class="n">07</span>Inputs and parameters</h2>
+  <h2><span class="n">08</span>Inputs and parameters</h2>
   <figure>
     <img src="guide/inspector.jpg" width="1360" height="780" alt="The details panel for export_tab_file, showing its connected input, typed values for lat and long, and parameters." loading="lazy">
     <figcaption>The details panel for <code>export_tab_file</code>: one wired input, two typed values, and its parameters.</figcaption>
@@ -303,7 +339,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 </section>
 
 <section id="objects">
-  <h2><span class="n">08</span>Objects and methods</h2>
+  <h2><span class="n">09</span>Objects and methods</h2>
   <p>Some brightwind tools are classes. The builder splits each into a constructor node and separate nodes for its methods and attributes. A method or attribute node takes the object on its first input.</p>
   <h3>Shear</h3>
   <p><code>Shear.TimeSeries</code>, <code>Shear.TimeOfDay</code>, <code>Shear.Average</code> and <code>Shear.BySector</code> calculate shear from a DataFrame of anemometers and a list of heights. From the object:</p>
@@ -321,7 +357,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 </section>
 
 <section id="windkit">
-  <h2><span class="n">09</span>Working with windkit</h2>
+  <h2><span class="n">10</span>Working with windkit</h2>
   <figure>
     <img src="guide/windkit.jpg" width="1360" height="780" alt="A pipeline that cleans the demo mast with brightwind, then builds a windkit time series wind climate with tswc_from_dataframe, whose parameters are open on the right." loading="lazy">
     <figcaption>The <em>brightwind + windkit</em> example: cleaned mast data becomes a windkit time series, then a binned wind climate, a WAsP <code>.tab</code> file and a wind rose.</figcaption>
@@ -355,13 +391,15 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 </section>
 
 <section id="helpers">
-  <h2><span class="n">10</span>Helper nodes</h2>
+  <h2><span class="n">11</span>Helper nodes</h2>
   <p>Helpers are small pieces of plain Python that make the library tools fit together. They are not brightwind or windkit functions. The windkit ones appear when windkit is switched on.</p>
   <div class="tbl"><table>
     <thead><tr><th>Helper</th><th>Writes</th><th>Use it to</th></tr></thead>
     <tbody>
       <tr><td><code>Demo dataset</code></td><td><code>bw.demo_datasets.demo_data</code></td><td>try things on the files bundled with brightwind: the demo mast, four MERRA-2 nodes, cleaning files, data models</td></tr>
       <tr><td><code>File path</code></td><td><code>r'C:\data\mast.csv'</code></td><td>point at your own file or folder</td></tr>
+      <tr><td><code>Import table</code></td><td><code>read_logger_file(path, sep=';', decimal=',', …)</code></td><td>read your own logger or CSV export; set it up with <a href="#import">Import data</a></td></tr>
+      <tr><td><code>Check time series</code></td><td><code>check_time_series(data)</code></td><td>check timestamps, gaps, ranges and flat lines before analysis, and fix the time axis</td></tr>
       <tr><td><code>Select column</code></td><td><code>data['Spd80mN']</code></td><td>take one column as a Series</td></tr>
       <tr><td><code>Select columns</code></td><td><code>data[['Spd80mN', 'Spd60mN']]</code></td><td>keep several columns, for example the anemometers for shear</td></tr>
       <tr><td><code>Slice by date</code></td><td><code>data.loc['2016-06-01':'2017-05-31']</code></td><td>keep a period</td></tr>
@@ -381,7 +419,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 </section>
 
 <section id="examples">
-  <h2><span class="n">11</span>Examples</h2>
+  <h2><span class="n">12</span>Examples</h2>
   <p>Load any of these from <strong>Examples…</strong>; the list shows the ones for the libraries you have switched on. They use demo data or sample files, so the exported scripts run as they are. Loading an example replaces the board; <strong>Undo</strong> brings your work back.</p>
   <dl class="faq">
     <dt>Site overview: stats, monthly means, tab file</dt>
@@ -408,7 +446,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 </section>
 
 <section id="export">
-  <h2><span class="n">12</span>Exporting Python</h2>
+  <h2><span class="n">13</span>Exporting Python</h2>
   <figure>
     <img src="guide/python.jpg" width="1360" height="780" alt="The Python view with format buttons, export options and the generated flat script." loading="lazy">
     <figcaption>The Python view for the site overview example.</figcaption>
@@ -433,7 +471,7 @@ python brightwind_workflow.py</code></pre>
 </section>
 
 <section id="run">
-  <h2><span class="n">13</span>Running in the browser</h2>
+  <h2><span class="n">14</span>Running in the browser</h2>
   <figure>
     <img src="guide/run.jpg" width="1360" height="780" alt="The Run view showing finished steps: load_csv, a statistics table from basic_stats, and the start of the monthly means plot." loading="lazy">
     <figcaption>The site overview example after a run. Each step lists its tables, plots and messages; the nodes on the board are outlined green.</figcaption>
@@ -471,7 +509,7 @@ python brightwind_workflow.py</code></pre>
 </section>
 
 <section id="save">
-  <h2><span class="n">14</span>Saving pipelines</h2>
+  <h2><span class="n">15</span>Saving pipelines</h2>
   <ul>
     <li>The board saves itself in this browser after every change and comes back when you return. It isn't shared with other browsers or devices.</li>
     <li><strong>Save / load</strong> shows the whole pipeline as JSON text. Copy it to keep it, to send it to a colleague, or to move it between devices. Paste one in and press <strong>Load pasted pipeline</strong> to restore it.</li>
@@ -480,7 +518,7 @@ python brightwind_workflow.py</code></pre>
 </section>
 
 <section id="ai">
-  <h2><span class="n">15</span>Build with AI</h2>
+  <h2><span class="n">16</span>Build with AI</h2>
   <div class="cols">
     <div>
       <p><strong>Build with AI</strong> turns a description such as <em>“correlate the 80 m speed with MERRA-2 using monthly least squares and synthesize the long-term series”</em> into a wired pipeline on the board. It uses a model from your own account with your own API key, so the site has no AI costs and no server in between.</p>
@@ -548,7 +586,7 @@ python brightwind_workflow.py</code></pre>
 </section>
 
 <section id="keys">
-  <h2><span class="n">16</span>Keyboard and touch</h2>
+  <h2><span class="n">17</span>Keyboard and touch</h2>
   <div class="tbl"><table>
     <thead><tr><th>Action</th><th>Mouse and keyboard</th><th>Touch</th></tr></thead>
     <tbody>
@@ -566,7 +604,7 @@ python brightwind_workflow.py</code></pre>
 </section>
 
 <section id="faq">
-  <h2><span class="n">17</span>Troubleshooting</h2>
+  <h2><span class="n">18</span>Troubleshooting</h2>
   <dl class="faq">
     <dt>A port won't connect</dt>
     <dd>The types don't match; the message says what the input accepts. The usual fix is a <code>Select column</code> between a DataFrame and a function that takes a Series. For correlations, connect from <code>.run</code>, not from the constructor.</dd>
@@ -596,7 +634,7 @@ python brightwind_workflow.py</code></pre>
 </section>
 
 <section id="about">
-  <h2><span class="n">18</span>About</h2>
+  <h2><span class="n">19</span>About</h2>
   <p>The brightwind catalog is read from the brightwind v2.8.0 source without importing it: every signature, default and docstring. Port types and groups are assigned on top of that. Every signature has been checked against the installed package, and the example pipelines run end to end.</p>
   <p>The windkit catalog is read from the installed windkit v2.2.0 package: signatures from the functions themselves and documentation from their numpydoc docstrings. Each tool's port types were then curated and tested by calling it on sample data of every type, as described in <a href="#windkit">Working with windkit</a>. windkit is developed by DTU Wind Energy and published under the BSD 3-Clause licence.</p>
   <p>The builder is one of the free tools at <a href="https://coderenewables.com">CodeRenewables</a>, alongside WattOdds, WindNudge, SolarNudge and LossStack.</p>

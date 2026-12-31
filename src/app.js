@@ -89,6 +89,7 @@ function helperDefs(cat, wk) {
     mk({ id: 'Demo dataset', lib: 'bw', group: 'Sources', var: 'demo_path', inline: true, isArg: true, argBase: v => (v.dataset || 'demo_data') + '_path', summary: 'Path to one of the example files bundled with brightwind (bw.demo_datasets).',
       fields: [{ name: 'dataset', mode: 'choice', choices: cat.demo_datasets, default: 'demo_data', doc: 'Which bundled file to use.' }],
       outputs: [{ name: 'path', types: ['Path'] }], code: v => 'bw.demo_datasets.' + (v.dataset || 'demo_data') }),
+    ...importHelperDefs(mk),
     mk({ id: 'File path', group: 'Sources', var: 'file_path', inline: true, isArg: true, summary: 'A file or folder on the machine that runs the exported script. Becomes an argument of run() in the function export.',
       fields: [{ name: 'path', mode: 'text', required: true, default: null, doc: 'For example C:\\data\\mast.csv or /data/mast.csv.' }],
       outputs: [{ name: 'path', types: ['Path'] }], code: v => 'r' + pyStr(v.path || '').replace(/\\\\/g, '\\') }),
@@ -283,6 +284,11 @@ function generate(fmt, ctx = {}) {
       if (fmt === 'run' && d.id === 'Sample file') code = pyStr('/samples/' + (n.v.file || d.fields[0].default));
       if (d.isArg && fmt === 'func') { const a = uniq(base); args.push({ name: a, def: code }); code = a; }
       if (d.stmt) { steps.push({ node: n, lines: [...todo, code] }); continue; }
+      if (d.multi) { // one call returning a tuple, one output per element
+        const lhs = d.outputs.map((o, k) => { const nm = uniq(k === 0 ? base : d.multi[k]); names.set(key(n.id, o.name), nm); exprs.set(key(n.id, o.name), nm); return nm; });
+        const leaf = d.outputs.filter(o => !consumed(n, o.name)).map(o => [names.get(key(n.id, o.name)), outTypes(n, o.name)[0]]);
+        steps.push({ node: n, lines: [...todo, `${lhs.join(', ')} = ${code}`], leaf }); continue;
+      }
       const o = d.outputs[0];
       if (d.inline) {
         exprs.set(key(n.id, o.name), code);
@@ -358,32 +364,38 @@ function generate(fmt, ctx = {}) {
     if (d.kind === 'constructor' && d.group === 'Shear') anyFigure = true;
   }
 
-  if (fmt === 'run') return { issues, libs: [...libsUsed], plotly: order.some(n => def(n).plotly), steps: steps.map(st => ({ id: st.node.id, title: def(st.node).title, code: st.lines.filter(l => !l.startsWith('# TODO')).join('\n'), leaf: st.leaf || [] })) };
+  const preNames = [...new Set(order.map(n => def(n).pre).filter(Boolean))], pre = pyHelperPrelude(preNames);
+  const stepCode = st => { const c = st.lines.filter(l => !l.startsWith('# TODO')).join('\n'), p = def(st.node).pre;
+    return p ? [...(PY_HELPER_IMPORTS[p] || []), PY_HELPERS[p], '', c].join('\n') : c; };
+  if (fmt === 'run') return { issues, libs: [...libsUsed], plotly: order.some(n => def(n).plotly), steps: steps.map(st => ({ id: st.node.id, title: def(st.node).title, code: stepCode(st), leaf: st.leaf || [] })) };
   const body = [];
   const allText = () => steps.flatMap(s => s.lines).join('\n') + args.map(a => a.def).join('\n');
-  const libs = libsUsed.size ? [...libsUsed].sort() : S.libs.slice();
+  const libs = libsUsed.size ? [...libsUsed].sort() : preNames.length ? [] : S.libs.slice();
   const usesPlotly = order.some(n => def(n).plotly), usesSample = order.some(n => n.t === 'Sample file');
   const imports = () => { const t = allText(), im = [];
     if (usesSample) im.push('import os', 'import urllib.request');
+    for (const x of pre.imports) if (!x.includes('pandas') && !im.includes(x)) im.push(x);
     if (libs.includes('bw')) im.push('import brightwind as bw');
     if (libs.includes('wk')) im.push('import windkit as wk');
     if (usesPlotly) im.push("import plotly.subplots  # windkit's plotly helpers expect it loaded");
-    if (/\bnp\./.test(t)) im.push('import numpy as np'); if (/\bpd\./.test(t)) im.push('import pandas as pd'); if (/\bxr\./.test(t)) im.push('import xarray as xr');
+    if (/\bnp\./.test(t)) im.push('import numpy as np'); if (/\bpd\./.test(t) || pre.defs.length) im.push('import pandas as pd'); if (/\bxr\./.test(t)) im.push('import xarray as xr');
     if (anyFigure && S.opts.show && fmt !== 'nb') im.push('import matplotlib.pyplot as plt'); return im; };
+  const PRE_FN = pre.defs.flatMap(src => ['', '', ...src.split('\n')]);
   const SAMPLE_FN = ['', '', 'def sample_file(name):', '    """Download one of the Wind Workflow Builder\'s windkit sample files (once) and return its path."""',
     "    path = os.path.join(os.path.expanduser('~'), '.bw-explorer-samples', name)", '    if not os.path.exists(path):', '        os.makedirs(os.path.dirname(path), exist_ok=True)',
     "        urllib.request.urlretrieve('https://bw-explorer.coderenewables.com/py/samples/' + name, path)", '    return path'];
-  const libText = libs.map(l => l === 'bw' ? `brightwind v${CAT.version}` : `windkit v${WKCAT.version}`).join(' and ');
+  const libText = libs.length ? libs.map(l => l === 'bw' ? `brightwind v${CAT.version}` : `windkit v${WKCAT.version}`).join(' and ') : 'pandas';
   const pip = [...(libs.includes('bw') ? ['brightwind'] : []), ...(libs.includes('wk') ? ['windkit'] : []), ...(usesPlotly ? ['plotly'] : []), ...(libs.includes('wk') && anyFigure ? ['matplotlib'] : [])];
-  const head = [`# Built with Wind Workflow Builder for ${libText}.`, `# Run it in a Python environment that has ${libs.map(l => LIBS[l].name).join(' and ')} installed: pip install ${pip.join(' ')}`];
+  if (!pip.length) pip.push('pandas');
+  const head = [`# Built with Wind Workflow Builder for ${libText}.`, `# Run it in a Python environment that has ${libs.length ? libs.map(l => LIBS[l].name).join(' and ') : 'pandas'} installed: pip install ${pip.join(' ')}`];
   const leafPrints = st => (S.opts.print ? (st.leaf || []).filter(([, t]) => PRINTABLE(t)).map(([e]) => `print(${e})`) : []);
   const leafShows = st => (S.opts.show && fmt === 'flat' ? (st.leaf || []).filter(([, t]) => t === 'Plotly').map(([e]) => `${e}.show()`) : []);
-  const base = libs.length > 1 ? 'brightwind_windkit_workflow' : libs[0] === 'wk' ? 'windkit_workflow' : 'brightwind_workflow';
+  const base = libs.length > 1 ? 'brightwind_windkit_workflow' : libs[0] === 'wk' ? 'windkit_workflow' : libs[0] === 'bw' ? 'brightwind_workflow' : 'wind_data_workflow';
   const label = st => '# ' + def(st.node).title;
 
   if (fmt === 'nb') {
-    const cells = [{ cell_type: 'markdown', metadata: {}, source: [`# ${libs.map(l => LIBS[l].name).join(' and ')} workflow\n`, `Built with Wind Workflow Builder for ${libText}.`] },
-      { cell_type: 'code', metadata: {}, execution_count: null, outputs: [], source: [...imports(), ...(usesSample ? SAMPLE_FN : [])].join('\n').split(/(?<=\n)/) }];
+    const cells = [{ cell_type: 'markdown', metadata: {}, source: [`# ${libs.length ? libs.map(l => LIBS[l].name).join(' and ') : 'Wind data'} workflow\n`, `Built with Wind Workflow Builder for ${libText}.`] },
+      { cell_type: 'code', metadata: {}, execution_count: null, outputs: [], source: [...imports(), ...(usesSample ? SAMPLE_FN : []), ...PRE_FN].join('\n').split(/(?<=\n)/) }];
     for (const st of steps) {
       const lines = [label(st), ...st.lines];
       const echo = (st.leaf || []).filter(([, t]) => PRINTABLE(t) || (t === 'Plotly' && S.opts.show)).map(([e]) => e);
@@ -401,12 +413,12 @@ function generate(fmt, ctx = {}) {
     const sig = args.map(a => `${a.name}=${a.def}`).join(', ');
     const res = [...names.values()];
     const ind = l => l.split('\n').map(x => (x ? '    ' + x : x)).join('\n');
-    out = [...head, '', ...imports(), ...(usesSample ? SAMPLE_FN : []), '', '', `def run(${sig}):`, '    """Run the workflow and return its results by name."""',
+    out = [...head, '', ...imports(), ...(usesSample ? SAMPLE_FN : []), ...PRE_FN, '', '', `def run(${sig}):`, '    """Run the workflow and return its results by name."""',
       ...(body.length ? body.slice(1).map(ind) : ['    pass']), '',
       '    return {' + (res.length ? '\n' + res.map(r => `        ${pyStr(r)}: ${r},`).join('\n') + '\n    }' : '}'), '', '',
       "if __name__ == '__main__':", '    results = run()', ...(S.opts.show ? plotlys.map(x => `    results[${pyStr(x)}].show()`) : []), ...(anyFigure && S.opts.show ? ['    plt.show()'] : [])];
   } else {
-    out = [...head, '', ...imports(), ...(usesSample ? SAMPLE_FN : []), ...body, ...(anyFigure && S.opts.show ? ['', 'plt.show()'] : [])];
+    out = [...head, '', ...imports(), ...(usesSample ? SAMPLE_FN : []), ...PRE_FN, ...body, ...(anyFigure && S.opts.show ? ['', 'plt.show()'] : [])];
   }
   const text = out.join('\n') + '\n';
   return { text, preview: text, issues, filename: fmt === 'func' ? base + '_run.py' : base + '.py' };
@@ -457,6 +469,7 @@ function shortTitle(d) {
 }
 function paramSummary(n) {
   const d = def(n), bits = [];
+  if (d.summaryFn) return d.summaryFn(n.v);
   for (const f of d.fields) {
     if (f.flag) continue;
     const py = f.mode === 'choice' && !f.quoted ? n.v[f.name] : f.mode === 'list' || f.mode === 'code' ? (String(n.v[f.name] ?? '').trim() || null) : fieldPy(f, n.v[f.name]);
@@ -728,7 +741,7 @@ function headBlock(d) {
   const sig = signature(d);
   return [h('div', {}, h('div', { class: 'ov' }, (d.lib === 'wk' ? 'windkit · ' : '') + d.group, h('span', { class: 'flag', text: d.kind === 'attr' ? 'attribute' : d.kind }),
       d.status === 'deprecated' ? h('span', { class: 'flag warn', text: 'deprecated' }) : null, d.status === 'not_implemented' ? h('span', { class: 'flag bad', text: 'not implemented' }) : null),
-    h('h2', { text: d.lib === 'wk' ? d.id.replace(/^wk\./, 'windkit.') : d.id })), h('p', { class: 'lead', text: d.summary }), sig ? h('div', { class: 'sig', text: sig }) : null];
+    h('h2', { text: d.lib === 'wk' ? d.id.replace(/^wk\./, 'windkit.') : d.id })), h('p', { class: 'lead', text: d.summary }), sig ? h('div', { class: 'sig', text: sig }) : null].filter(Boolean);
 }
 function renderDetails() {
   const box = $('#details'); box.textContent = '';
@@ -764,6 +777,7 @@ function renderDetails() {
   if (probs.length) ins.append(h('ul', { class: 'issues' }, ...probs.map(p => h('li', { text: p }))));
   ins.append(h('div', { class: 'acts' },
     h('button', { class: 'btn small', onclick: () => { const c = addNode(n.t, n.x + 30, n.y + 30, { v: { ...n.v }, lit: { ...n.lit }, args: { ...n.args }, var: n.var }); S.sel = { kind: 'node', id: c.id }; commit(); renderAll(); } }, 'Duplicate'),
+    d.importer ? h('button', { class: 'btn small primary', id: 'impEdit', onclick: () => openImport(n.id) }, 'Import settings…') : null,
     h('button', { class: 'btn small danger', onclick: () => { removeNode(n.id); commit(); renderAll(); } }, 'Delete node')));
   const hasVar = d.outputs.length && !d.inline && !d.mutates && d.kind !== 'attr' && !d.stmt;
   if (hasVar || d.isArg) ins.append(h('div', { class: 'sec' }, h('h3', {}, d.isArg ? 'Argument name in run()' : 'Variable name in the script'),
@@ -1064,6 +1078,7 @@ async function boot() {
   $('#copyBtn').addEventListener('click', () => copyText(lastGen.text, S.fmt === 'nb' ? 'Notebook JSON copied. Save it as a .ipynb file.' : 'Python copied.'));
   $('#clearBtn').addEventListener('click', () => { if (!S.nodes.length) return; dialog('Clear the canvas?', (d, close) => d.append(h('p', { text: 'This removes every node and connection. Undo brings them back.' }),
     h('div', { class: 'acts' }, h('button', { class: 'btn', onclick: close }, 'Keep'), h('button', { class: 'btn danger', onclick: () => { S.nodes = []; S.edges = []; S.sel = null; commit(); renderAll(); close(); } }, 'Clear canvas')))); });
+  $('#importBtn').addEventListener('click', () => openImport());
   $('#jsonBtn').addEventListener('click', () => dialog('Save or load a pipeline', (d, close) => {
     const ta = h('textarea', { id: 'json-ta', 'aria-label': 'Pipeline JSON' }); ta.value = JSON.stringify({ app: 'wind-workflow-builder', libs: S.libs, brightwind: CAT.version, ...(WKCAT ? { windkit: WKCAT.version } : {}), nodes: S.nodes, edges: S.edges, seq: S.seq });
     d.append(h('p', { text: 'This text is the whole pipeline. Copy it somewhere safe to keep it, or paste a saved one here and load it.' }), ta,

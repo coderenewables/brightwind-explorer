@@ -118,7 +118,7 @@ ${aiWindkitText()}${S.libs.includes('bw') ? `Data (brightwind)
 - demo_merra2_NE, demo_merra2_NW, demo_merra2_SE, demo_merra2_SW (MERRA-2 reanalysis nodes, hourly, 2000 to 2017) have columns WS50m_m/s, WD50m_deg, T2M_degC, PS_hPa.
 - demo_cleaning_file is a cleaning log for demo_data, for apply_cleaning.
 ` : ''}
-- With the user's own file, use a "File path" node. If they did not give column names, use clear placeholders such as 'WS_80m' and say so in the summary.
+- With the user's own logger or CSV file, prefer "File path" -> "Import table" -> "Check time series" (outputs data and report); tell the user to press Import settings… on Import table to set the format from a preview. Otherwise use a "File path" node. If they did not give column names, use clear placeholders such as 'WS_80m' and say so in the summary.
 
 Style
 - Keep the pipeline as small as the request allows. Give nodes whose results the user will read a short "var" name, such as "monthly_mean_80m".

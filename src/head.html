@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wind Workflow Builder</title>
+<title>GoKaatru: wind data workflows in your browser</title>
 <meta name="description" content="Explore the brightwind and windkit wind resource libraries visually and build analysis pipelines by drag and drop. Exports runnable Python scripts and notebooks, and runs them in the browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315232d'/%3E%3Ccircle cx='8' cy='10' r='3.2' fill='%23c8440d'/%3E%3Ccircle cx='8' cy='22' r='3.2' fill='%231b68ad'/%3E%3Ccircle cx='24' cy='16' r='3.2' fill='%230d8266'/%3E%3Cpath d='M11 10c6 0 6 6 10 6M11 22c6 0 6-6 10-6' stroke='%23e7ecef' stroke-width='1.8' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
 <style>
@@ -65,8 +65,8 @@ button { cursor: pointer; }
 .bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); flex: none; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 8px; margin-right: auto; min-width: 0; }
 .brand .home { display: inline-flex; flex: none; border-radius: 50%; }
-.brand .home svg { width: 24px; height: 24px; display: block; }
-.brand .home:hover svg { transform: rotate(-20deg); }
+.brand .home svg { width: 28px; height: 28px; display: block; }
+.brand .home:hover svg { transform: scale(1.08); }
 /* ---------- run in browser ---------- */
 .run-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .run-status { font-size: 12.5px; color: var(--muted); flex: 1; min-width: 200px; }
@@ -125,7 +125,8 @@ pre.rs-out { margin: 8px 0 0; font: 12px/1.5 var(--f-mono); background: var(--pa
 .node.sel.run-err { box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px var(--card), 0 0 0 7px var(--bad), var(--shadow); }
 @media (prefers-reduced-motion: reduce) { .run-status.busy::before { animation: none; } }
 @media (prefers-reduced-motion: no-preference) { .brand .home svg { transition: transform .3s; } }
-.brand h1 { font: 600 17px/1.1 var(--f-display); letter-spacing: .01em; margin: 0; white-space: nowrap; }
+.brand h1 { font: 500 18px/1.1 var(--f-display); letter-spacing: .01em; margin: 0; white-space: nowrap; }
+.brand h1 b { font-weight: 700; color: var(--accent); }
 .brand .ver { font: 500 11px var(--f-mono); color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; white-space: nowrap; }
 .btn { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 5px 10px; font-weight: 500; white-space: nowrap; }
 .btn:hover { border-color: var(--muted); }
@@ -398,7 +399,7 @@ a.btn, .ai-fields a.btn { text-decoration: none; display: inline-flex; align-ite
 </head>
 <body data-view="canvas">
 <header class="bar">
-  <div class="brand"><a class="home" href="https://coderenewables.com" title="CodeRenewables home" aria-label="CodeRenewables home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e8962a"/><g stroke="#163a35" stroke-width="5" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="10"/><line x1="32" y1="32" x2="51" y2="43"/><line x1="32" y1="32" x2="13" y2="43"/></g><circle cx="32" cy="32" r="4" fill="#163a35"/></svg></a><h1>Wind Workflow Builder</h1><span class="ver" id="ver">v2.8.0</span></div>
+  <div class="brand"><a class="home" href="https://coderenewables.com" title="CodeRenewables home" aria-label="CodeRenewables home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 16 C 14 16, 14 26, 21 28" fill="none" stroke="#f0b497" stroke-width="2.6" stroke-linecap="round"/><path d="M7 48 C 14 48, 14 38, 21 36" fill="none" stroke="#f0b497" stroke-width="2.6" stroke-linecap="round"/><circle cx="7" cy="16" r="4.2" fill="#f0b497"/><circle cx="7" cy="32" r="4.2" fill="#f0b497"/><circle cx="7" cy="48" r="4.2" fill="#f0b497"/><path d="M11 32 H18" stroke="#f0b497" stroke-width="2.6" stroke-linecap="round"/><circle cx="40" cy="32" r="22" fill="#d9480f"/><path d="M27 25.5 H43 a4.6 4.6 0 1 0 -4.6 -4.6" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/><path d="M25.5 32.5 H50" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/><path d="M27 39.5 H45 a4.6 4.6 0 1 1 -4.6 4.6" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/></svg></a><h1>Go<b>Kaatru</b></h1><span class="ver" id="ver">v2.8.0</span></div>
   <select class="btn" id="tplSel" aria-label="Load an example pipeline"><option value="">Examples…</option></select>
   <button class="btn" id="importBtn" title="Bring in your own logger, lidar or CSV file">Import data</button>
   <button class="btn desk" id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>

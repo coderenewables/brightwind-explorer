@@ -3,7 +3,7 @@ def read_logger_file(path, sep=',', decimal='.', header_line=0, unit_rows=0, tim
                      timestamps='start', file_pattern='*'):
     """Read a logger or lidar text export into a DataFrame indexed by timestamp.
 
-    Written by Wind Workflow Builder. header_line is the line (from 0) holding the column names and
+    Written by GoKaatru. header_line is the line (from 0) holding the column names and
     unit_rows the number of lines under it to skip (units, statistics). A folder reads every file
     matching file_pattern, in name order, with the same settings. timestamps='end' moves end-of-interval
     timestamps to the start of each interval, which is what brightwind expects.
@@ -56,7 +56,7 @@ def read_logger_file(path, sep=',', decimal='.', header_line=0, unit_rows=0, tim
 def check_time_series(data, time_step=None, fix='drop_duplicates', flat_hours=6.0):
     """Check a timestamped DataFrame before analysis. Returns (data, report).
 
-    Written by Wind Workflow Builder. It finds the time step, repeated and off-grid timestamps, gaps, data
+    Written by GoKaatru. It finds the time step, repeated and off-grid timestamps, gaps, data
     recovery, values outside physical ranges, flat-lined sensors and gap codes left in the data.
     fix='none' only reports. 'drop_duplicates' sorts the rows and keeps the first of each repeated
     timestamp. 'regular_grid' also drops rows off the time step grid and adds empty rows for missing

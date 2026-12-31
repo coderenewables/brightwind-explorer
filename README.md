@@ -1,6 +1,8 @@
-# Wind Workflow Builder
+# GoKaatru
 
-Formerly the Brightwind Workflow Builder. The repository keeps its original name, `brightwind-explorer`, and the site its address.
+<img src="public/icon.svg" width="64" alt="GoKaatru logo: data points wired into a wind gust">
+
+GoKaatru (*kaatru* is Tamil for wind) was the Wind Workflow Builder, and before that the Brightwind Workflow Builder. The repository keeps its original name, `brightwind-explorer`; the old address, bw-explorer.coderenewables.com, redirects to the new one.
 
 A browser tool for exploring two open-source wind resource libraries, [brightwind](https://github.com/brightwind-dev/brightwind) and [windkit](https://docs.wasp.dk/windkit) (DTU Wind Energy), and building analysis pipelines with either or both by drag and drop. The pipeline is exported as Python (a flat script, a `run()` function, or a Jupyter notebook) to run anywhere the libraries are installed.
 

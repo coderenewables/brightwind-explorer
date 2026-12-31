@@ -430,7 +430,7 @@ function setupAssistant() {
   aiLoad();
   const btn = $('#aiBtn');
   if (window.self !== window.top) { // inside claude.ai the page cannot reach other hosts
-    btn.addEventListener('click', () => toast('Build with AI works on bw-explorer.coderenewables.com, where the page can reach your AI provider.'));
+    btn.addEventListener('click', () => toast('Build with AI works on gokaatru.coderenewables.com, where the page can reach your AI provider.'));
     return;
   }
   const sel = $('#aiProvider');

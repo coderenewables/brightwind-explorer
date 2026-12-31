@@ -4,7 +4,7 @@ Formerly the Brightwind Workflow Builder. The repository keeps its original name
 
 A browser tool for exploring two open-source wind resource libraries, [brightwind](https://github.com/brightwind-dev/brightwind) and [windkit](https://docs.wasp.dk/windkit) (DTU Wind Energy), and building analysis pipelines with either or both by drag and drop. The pipeline is exported as Python (a flat script, a `run()` function, or a Jupyter notebook) to run anywhere the libraries are installed.
 
-Live at **https://bw-explorer.coderenewables.com**, one of the tools at [CodeRenewables](https://coderenewables.com).
+Live at **https://gokaatru.coderenewables.com**, one of the tools at [CodeRenewables](https://coderenewables.com).
 
 The page is a static site, plus a small relay for one map API (see Notes). The catalogs of tools are built from the libraries ahead of time; pipelines are exported as Python, or run inside the browser through [Pyodide](https://pyodide.org). Data is never uploaded.
 
@@ -19,7 +19,7 @@ The page is a static site, plus a small relay for one map API (see Notes). The c
 
 - **Run in the browser**: the Run view executes the pipeline with brightwind 2.8.0 and windkit 2.2.0 on Pyodide 0.29.5 in a Web Worker, one node at a time. It shows tables, plots, interactive plotly figures, xarray summaries (with netCDF and CSV downloads) and printed output per step, marks nodes green or red, reads the user's own files through file pickers, and offers downloads for anything the pipeline writes. Each library and its dependencies load only when a pipeline first uses them.
 - **Build with AI**: describe an analysis and a model wires it on the board, using your own Anthropic, OpenAI or OpenAI-compatible API key. The browser calls the provider directly; the key never touches this site. Problems the builder finds in the model's graph go back to the model to fix, up to three rounds.
-- **Guide**: a full how-to at [/guide.html](https://bw-explorer.coderenewables.com/guide.html).
+- **Guide**: a full how-to at [/guide.html](https://gokaatru.coderenewables.com/guide.html).
 
 Pipelines autosave in the browser and can be copied out as JSON from *Save / load*.
 
@@ -96,7 +96,7 @@ The script extracts the API from the installed windkit, calls every curated tool
 
 ## Deploy
 
-The site is a Cloudflare Worker that serves `public/` as static assets and runs `worker/index.js` for `/relay/*` only, with `bw-explorer.coderenewables.com` attached as a custom domain in `wrangler.jsonc`. The repository is connected to Cloudflare Workers Builds, so every push to `main` deploys. To deploy by hand: `npx wrangler deploy`.
+The site is a Cloudflare Worker that serves `public/` as static assets and runs `worker/index.js` for `/relay/*` and the page addresses, with `gokaatru.coderenewables.com` attached as a custom domain in `wrangler.jsonc`. The old address, `bw-explorer.coderenewables.com`, stays attached: the Worker sends its pages to the new address with a permanent redirect, and still serves its other files (such as `/py/samples/`, which scripts exported before the move download from). The repository is connected to Cloudflare Workers Builds, so every push to `main` deploys. To deploy by hand: `npx wrangler deploy`.
 
 ## Licence
 

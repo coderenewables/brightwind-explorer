@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wind Workflow Builder Guide</title>
+<title>GoKaatru guide</title>
 <meta name="description" content="How to explore brightwind, wire analysis pipelines, export runnable Python, and build pipelines from a prompt with your own AI key.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2315232d'/%3E%3Ccircle cx='8' cy='10' r='3.2' fill='%23c8440d'/%3E%3Ccircle cx='8' cy='22' r='3.2' fill='%231b68ad'/%3E%3Ccircle cx='24' cy='16' r='3.2' fill='%230d8266'/%3E%3Cpath d='M11 10c6 0 6 6 10 6M11 22c6 0 6-6 10-6' stroke='%23e7ecef' stroke-width='1.8' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
 <style>
@@ -57,6 +57,7 @@ pre code { border: 0; padding: 0; background: none; font-size: inherit; }
 .top .home { display: inline-flex; flex: none; border-radius: 50%; margin-right: -2px; }
 .top .home svg { width: 26px; height: 26px; display: block; }
 .top .name span { color: var(--muted); font-weight: 500; }
+.top .name b { color: var(--accent); }
 .btn { display: inline-flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 6px 12px; font-weight: 500; color: var(--ink); text-decoration: none; font-size: 14px; white-space: nowrap; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 
@@ -123,9 +124,9 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <a class="home" href="https://coderenewables.com" title="CodeRenewables home" aria-label="CodeRenewables home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e8962a"/><g stroke="#163a35" stroke-width="5" stroke-linecap="round"><line x1="32" y1="32" x2="32" y2="10"/><line x1="32" y1="32" x2="51" y2="43"/><line x1="32" y1="32" x2="13" y2="43"/></g><circle cx="32" cy="32" r="4" fill="#163a35"/></svg></a>
-  <a class="name" href="./">Wind Workflow Builder <span>· Guide</span></a>
-  <a class="btn primary" href="./">Open the builder</a>
+  <a class="home" href="https://coderenewables.com" title="CodeRenewables home" aria-label="CodeRenewables home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M7 16 C 14 16, 14 26, 21 28" fill="none" stroke="#f0b497" stroke-width="2.6" stroke-linecap="round"/><path d="M7 48 C 14 48, 14 38, 21 36" fill="none" stroke="#f0b497" stroke-width="2.6" stroke-linecap="round"/><circle cx="7" cy="16" r="4.2" fill="#f0b497"/><circle cx="7" cy="32" r="4.2" fill="#f0b497"/><circle cx="7" cy="48" r="4.2" fill="#f0b497"/><path d="M11 32 H18" stroke="#f0b497" stroke-width="2.6" stroke-linecap="round"/><circle cx="40" cy="32" r="22" fill="#d9480f"/><path d="M27 25.5 H43 a4.6 4.6 0 1 0 -4.6 -4.6" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/><path d="M25.5 32.5 H50" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/><path d="M27 39.5 H45 a4.6 4.6 0 1 1 -4.6 4.6" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/></svg></a>
+  <a class="name" href="./">Go<b>Kaatru</b> <span>· Guide</span></a>
+  <a class="btn primary" href="./">Open GoKaatru</a>
 </div></header>
 <div class="wrap">
 <nav class="toc" aria-label="Contents">
@@ -156,7 +157,7 @@ footer { max-width: 740px; color: var(--muted); font-size: 14px; padding-top: 18
 <div class="hero">
   <p class="ov">How to use</p>
   <h1>Explore brightwind and windkit, wire an analysis, take home a script</h1>
-  <p>The Wind Workflow Builder lays out every public tool in two open-source wind resource libraries as nodes you can drop on a board and wire to others: <a href="https://github.com/brightwind-dev/brightwind">brightwind</a> (v2.8.0), for measured mast and lidar data, and <a href="https://docs.wasp.dk/windkit">windkit</a> (v2.2.0, DTU Wind Energy), for wind climates, maps and turbines. Use either one, or both in the same pipeline.</p>
+  <p>GoKaatru (Tamil for wind; formerly the Wind Workflow Builder) lays out every public tool in two open-source wind resource libraries as nodes you can drop on a board and wire to others: <a href="https://github.com/brightwind-dev/brightwind">brightwind</a> (v2.8.0), for measured mast and lidar data, and <a href="https://docs.wasp.dk/windkit">windkit</a> (v2.2.0, DTU Wind Energy), for wind climates, maps and turbines. Use either one, or both in the same pipeline.</p>
   <p>When the pipeline is ready, export it as Python, or press <strong>Run</strong> to execute it right here in the browser. Either way your data stays on your computer: nothing is uploaded to a server.</p>
 </div>
 
